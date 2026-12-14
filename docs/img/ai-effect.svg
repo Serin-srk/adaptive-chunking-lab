@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="504" viewBox="0 0 880 504" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Noto Sans KR', sans-serif" role="img" aria-label="AI on fixes what OCR misses: Korean scans, formulas, pictures">
+<defs><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12204a"/><stop offset="0.6" stop-color="#0b1430"/><stop offset="1" stop-color="#070d1f"/></linearGradient><radialGradient id="glow" cx="0.92" cy="0.05" r="0.6"><stop offset="0" stop-color="#f9bcd3" stop-opacity="0.16"/><stop offset="1" stop-color="#f9bcd3" stop-opacity="0"/></radialGradient><linearGradient id="ours" gradientUnits="userSpaceOnUse" x1="236" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#2b4080"/><stop offset="0.55" stop-color="#f39ab9"/><stop offset="1" stop-color="#f9bcd3"/></linearGradient><linearGradient id="swatch"><stop offset="0" stop-color="#f39ab9"/><stop offset="1" stop-color="#f9bcd3"/></linearGradient></defs>
+<rect x="0.5" y="0.5" width="879" height="503" rx="16" fill="url(#card)" stroke="rgba(249,188,211,0.35)"/>
+<rect x="0.5" y="0.5" width="879" height="503" rx="16" fill="url(#glow)"/>
+<text x="32" y="46" font-size="21" font-weight="700" fill="#e9ecf8" text-anchor="start">AI on fixes what OCR misses: Korean scans, formulas, pictures</text>
+<text x="32" y="72" font-size="13" font-weight="400" fill="#9aa5c8" text-anchor="start">Reading accuracy: characters read correctly on scans · formulas read fully correctly · pictures described correctly</text>
+<rect x="32" y="96" width="12" height="12" rx="3" fill="url(#swatch)"/>
+<text x="52" y="107" font-size="13" font-weight="500" fill="#e9ecf8" text-anchor="start">AI on (Claude Haiku 5.5)</text>
+<rect x="262.4" y="96" width="12" height="12" rx="3" fill="#46558a"/>
+<text x="282.4" y="107" font-size="13" font-weight="500" fill="#e9ecf8" text-anchor="start">AI off (free)</text>
+<text x="810" y="107" font-size="12" font-weight="500" fill="#7d88ad" text-anchor="middle">points gained</text>
+<line x1="236.0" y1="136" x2="236.0" y2="412" stroke="rgba(154,165,200,0.12)"/>
+<text x="236.0" y="432" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">0%</text>
+<line x1="352.0" y1="136" x2="352.0" y2="412" stroke="rgba(154,165,200,0.12)"/>
+<text x="352.0" y="432" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">25%</text>
+<line x1="468.0" y1="136" x2="468.0" y2="412" stroke="rgba(154,165,200,0.12)"/>
+<text x="468.0" y="432" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">50%</text>
+<line x1="584.0" y1="136" x2="584.0" y2="412" stroke="rgba(154,165,200,0.12)"/>
+<text x="584.0" y="432" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">75%</text>
+<line x1="700.0" y1="136" x2="700.0" y2="412" stroke="rgba(154,165,200,0.12)"/>
+<text x="700.0" y="432" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">100%</text>
+<text x="32" y="162" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Korean scanned pages</text>
+<text x="32" y="180" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">6 clean pages</text>
+<path d="M236,150 h440.3 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-440.3 z" fill="url(#ours)"/>
+<text x="690.296" y="161.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">96.4</text>
+<path d="M236,167 h355.8 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-355.8 z" fill="#46558a"/>
+<text x="605.848" y="178.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">78.2</text>
+<rect x="772" y="151" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="170" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+18.2</text>
+<text x="32" y="216" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">English scanned pages</text>
+<text x="32" y="234" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">5 clean pages</text>
+<path d="M236,204 h451.9 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-451.9 z" fill="url(#ours)"/>
+<text x="701.8960000000001" y="215.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">98.9</text>
+<path d="M236,221 h436.1 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-436.1 z" fill="#46558a"/>
+<text x="686.12" y="232.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">95.5</text>
+<rect x="772" y="205" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="224" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+3.4</text>
+<text x="32" y="270" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Degraded scans</text>
+<text x="32" y="288" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">11 pages, Korean and English</text>
+<path d="M236,258 h446.3 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-446.3 z" fill="url(#ours)"/>
+<text x="696.328" y="269.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">97.7</text>
+<path d="M236,275 h420.3 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-420.3 z" fill="#46558a"/>
+<text x="670.3439999999999" y="286.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">92.1</text>
+<rect x="772" y="259" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="278" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+5.6</text>
+<text x="32" y="324" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Formulas</text>
+<text x="32" y="342" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">42 from 8 PDFs</text>
+<path d="M236,312 h434.7 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-434.7 z" fill="url(#ours)"/>
+<text x="684.7280000000001" y="323.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">95.2</text>
+<path d="M236,329 h70.5 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-70.5 z" fill="#46558a"/>
+<text x="320.488" y="340.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">16.7</text>
+<rect x="772" y="313" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="332" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+78.5</text>
+<text x="32" y="378" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Pictures</text>
+<text x="32" y="396" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">28 pictures</text>
+<path d="M236,366 h457.0 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-457.0 z" fill="url(#ours)"/>
+<text x="707.0" y="377.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">100.0</text>
+<path d="M236,383 h0.0 a0.0,0.0 0 0 1 0.0,0.0 v14.0 a0.0,0.0 0 0 1 -0.0,0.0 h-0.0 z" fill="#46558a"/>
+<text x="243.0" y="394.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">none</text>
+<rect x="772" y="367" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="386" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+100.0</text>
+<text x="32" y="464" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">Claude Haiku 5.5 — effort high for scans and pictures, medium for formulas · reading tests, November 2026</text>
+<text x="32" y="484" font-size="12" font-weight="600" fill="#9aa5c8" text-anchor="start">Small sets, tuned on these same pages · reading, not search (the benchmark below was run with AI off)</text>
+</svg>

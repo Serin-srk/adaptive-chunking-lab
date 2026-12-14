@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="558" viewBox="0 0 880 558" font-family="Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', 'Noto Sans KR', sans-serif" role="img" aria-label="Ahead of fixed-size chunking on 5 of 6 document sets, tied on the 6th">
+<defs><linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12204a"/><stop offset="0.6" stop-color="#0b1430"/><stop offset="1" stop-color="#070d1f"/></linearGradient><radialGradient id="glow" cx="0.92" cy="0.05" r="0.6"><stop offset="0" stop-color="#f9bcd3" stop-opacity="0.16"/><stop offset="1" stop-color="#f9bcd3" stop-opacity="0"/></radialGradient><linearGradient id="ours" gradientUnits="userSpaceOnUse" x1="236" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#2b4080"/><stop offset="0.55" stop-color="#f39ab9"/><stop offset="1" stop-color="#f9bcd3"/></linearGradient><linearGradient id="swatch"><stop offset="0" stop-color="#f39ab9"/><stop offset="1" stop-color="#f9bcd3"/></linearGradient></defs>
+<rect x="0.5" y="0.5" width="879" height="557" rx="16" fill="url(#card)" stroke="rgba(249,188,211,0.35)"/>
+<rect x="0.5" y="0.5" width="879" height="557" rx="16" fill="url(#glow)"/>
+<text x="32" y="46" font-size="21" font-weight="700" fill="#e9ecf8" text-anchor="start">Ahead of fixed-size chunking on 5 of 6 document sets, tied on the 6th</text>
+<text x="32" y="72" font-size="13" font-weight="400" fill="#9aa5c8" text-anchor="start">Share of questions whose full evidence landed in the retrieved chunks · 2,000-token budget · same embedding and search</text>
+<rect x="32" y="96" width="12" height="12" rx="3" fill="url(#swatch)"/>
+<text x="52" y="107" font-size="13" font-weight="500" fill="#e9ecf8" text-anchor="start">Adaptive Chunking Lab (adaptive)</text>
+<rect x="323.2" y="96" width="12" height="12" rx="3" fill="#46558a"/>
+<text x="343.2" y="107" font-size="13" font-weight="500" fill="#e9ecf8" text-anchor="start">Fixed 256-token chunks</text>
+<text x="810" y="107" font-size="12" font-weight="500" fill="#7d88ad" text-anchor="middle">points ahead</text>
+<rect x="20" y="136" width="840" height="50" rx="8" fill="rgba(249,188,211,0.07)"/>
+<line x1="236.0" y1="136" x2="236.0" y2="466" stroke="rgba(154,165,200,0.12)"/>
+<text x="236.0" y="486" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">0%</text>
+<line x1="352.0" y1="136" x2="352.0" y2="466" stroke="rgba(154,165,200,0.12)"/>
+<text x="352.0" y="486" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">25%</text>
+<line x1="468.0" y1="136" x2="468.0" y2="466" stroke="rgba(154,165,200,0.12)"/>
+<text x="468.0" y="486" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">50%</text>
+<line x1="584.0" y1="136" x2="584.0" y2="466" stroke="rgba(154,165,200,0.12)"/>
+<text x="584.0" y="486" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">75%</text>
+<line x1="700.0" y1="136" x2="700.0" y2="466" stroke="rgba(154,165,200,0.12)"/>
+<text x="700.0" y="486" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="middle">100%</text>
+<text x="32" y="162" font-size="15" font-weight="700" fill="#e9ecf8" text-anchor="start">English, overall</text>
+<text x="32" y="180" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">341 questions</text>
+<path d="M236,150 h346.6 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-346.6 z" fill="url(#ours)"/>
+<text x="596.568" y="161.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">76.2</text>
+<path d="M236,167 h328.9 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-328.9 z" fill="#46558a"/>
+<text x="578.936" y="178.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">72.4</text>
+<rect x="772" y="151" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="170" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+3.8</text>
+<text x="32" y="216" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Wikipedia tables</text>
+<text x="32" y="234" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">40 questions</text>
+<path d="M236,204 h387.4 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-387.4 z" fill="url(#ours)"/>
+<text x="637.4" y="215.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">85.0</text>
+<path d="M236,221 h329.4 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-329.4 z" fill="#46558a"/>
+<text x="579.4" y="232.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">72.5</text>
+<rect x="772" y="205" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="224" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+12.5</text>
+<text x="32" y="270" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Research papers</text>
+<text x="32" y="288" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">102 questions</text>
+<path d="M236,258 h288.6 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-288.6 z" fill="url(#ours)"/>
+<text x="538.568" y="269.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">63.7</text>
+<path d="M236,275 h261.2 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-261.2 z" fill="#46558a"/>
+<text x="511.19199999999995" y="286.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">57.8</text>
+<rect x="772" y="259" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="278" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+5.9</text>
+<text x="32" y="324" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Korean documents</text>
+<text x="32" y="342" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">98 questions</text>
+<path d="M236,312 h433.3 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-433.3 z" fill="url(#ours)"/>
+<text x="683.336" y="323.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">94.9</text>
+<path d="M236,329 h409.7 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-409.7 z" fill="#46558a"/>
+<text x="659.672" y="340.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">89.8</text>
+<rect x="772" y="313" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="332" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+5.1</text>
+<text x="32" y="378" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Financial reports</text>
+<text x="32" y="396" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">92 questions</text>
+<path d="M236,366 h437.0 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-437.0 z" fill="url(#ours)"/>
+<text x="687.048" y="377.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">95.7</text>
+<path d="M236,383 h426.8 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-426.8 z" fill="#46558a"/>
+<text x="676.8399999999999" y="394.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">93.5</text>
+<rect x="772" y="367" width="76" height="28" rx="14" fill="rgba(249,188,211,0.16)"/>
+<text x="810" y="386" font-size="15" font-weight="700" fill="#ffd6e5" text-anchor="middle">+2.2</text>
+<text x="32" y="432" font-size="15" font-weight="600" fill="#e9ecf8" text-anchor="start">Wikipedia text</text>
+<text x="32" y="450" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">107 questions</text>
+<path d="M236,420 h309.4 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-309.4 z" fill="url(#ours)"/>
+<text x="559.4480000000001" y="431.5" font-size="12.5" font-weight="600" fill="#e9ecf8" text-anchor="start">68.2</text>
+<path d="M236,437 h309.4 a7.0,7.0 0 0 1 7.0,7.0 v0.0 a7.0,7.0 0 0 1 -7.0,7.0 h-309.4 z" fill="#46558a"/>
+<text x="559.4480000000001" y="448.5" font-size="12.5" font-weight="400" fill="#9aa5c8" text-anchor="start">68.2</text>
+<rect x="772" y="421" width="76" height="28" rx="14" fill="rgba(154,165,200,0.14)"/>
+<text x="810" y="440" font-size="15" font-weight="700" fill="#9aa5c8" text-anchor="middle">±0.0</text>
+<text x="32" y="518" font-size="12" font-weight="400" fill="#7d88ad" text-anchor="start">Public benchmark: UDA (English) and Allganize RAG-Evaluation-Dataset-KO (Korean)</text>
+<text x="32" y="538" font-size="12" font-weight="600" fill="#9aa5c8" text-anchor="start">Free mode: AI off · BGE-M3 embedding on your own computer · no re-ranker · no paid API</text>
+</svg>

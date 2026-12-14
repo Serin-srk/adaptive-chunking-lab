@@ -1,0 +1,6 @@
+# results of runs (pipeline · batch · result screen)
+experiments/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

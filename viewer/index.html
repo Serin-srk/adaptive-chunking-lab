@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Chunking Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tabs.css">
+  <link rel="stylesheet" href="result.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Adaptive Chunking Lab</h1>
+    <!-- 화면은 「결과」 하나(2026-12-11 사용자 「결과 하나로 화면 줄여야」) — 실험 청킹 · 옛 탭은 숨김(실험실 저장소에서는 이 div 의 hidden 을 지우면 다시 보임 · 공개판에는 옛 탭 코드가 없음) -->
+    <div class="segmented" role="group" aria-label="화면" hidden>
+      <button type="button" data-view="doc" title="옛 실험 — 같은 문서를 여러 청킹 방식으로 잘라 나란히 비교">실험 청킹</button>
+      <button type="button" data-view="result" title="파이프라인이 실제로 처리한 결과 — 한눈에 · 원본 위 청크 · 자세히">결과</button>
+      <!-- 공개판에는 옛 실험 탭(검색 · 성적 · 모델 · 평가) 단추 · 코드가 없음 — 실험실 저장소에만 있음 -->
+    </div>
+    <button type="button" id="nav-toggle" class="toggle nav-toggle" aria-expanded="false" aria-controls="docnav"
+      title="문서 목록 열기 — 폴더별로 고르거나 이름으로 찾기 (Esc 로 닫기)">문서 ▾ <span id="nav-current" class="nav-current"></span></button>
+    <label class="field pick-only" id="size-field">목표 크기
+      <select id="size-select" aria-label="목표 토큰 크기 고르기"></select>
+    </label>
+    <label class="field pick-only"><span id="strategy-count">청킹 방식</span>
+      <select id="strategy-select" aria-label="청킹 방식 고르기"></select>
+    </label>
+    <button type="button" id="compare-toggle" class="toggle doc-only" aria-pressed="false"
+      title="두 방식을 같은 쪽에 나란히 — 한쪽에서 고른 청크와 같은 원본을 쓰는 다른 쪽 청크를 함께 강조">비교</button>
+    <label class="field doc-only" id="other-field" hidden>비교 대상
+      <select id="other-select" aria-label="비교할 청킹 방식"></select>
+    </label>
+    <p id="run-meta" class="meta"></p>
+  </header>
+  <section id="current" class="current" aria-label="지금 쓰는 청킹 방식"></section>
+  <aside id="docnav" class="docnav" aria-label="문서 목록" hidden>
+    <input id="nav-search" type="search" placeholder="문서 찾기 — 이름·폴더 일부 (Enter: 맨 위 열기)" aria-label="문서 찾기">
+    <div id="nav-list" class="nav-list"></div>
+  </aside>
+
+  <main id="app">
+    <section class="kpis lab-only" id="kpis" aria-label="요약"></section>
+    <section id="result-summary" class="result-summary result-only" aria-label="이 문서 한눈에"></section>
+    <section class="method lab-only" id="method" aria-label="청킹 방식"></section>
+
+    <section class="workspace">
+      <aside class="panel chunk-panel">
+        <h2 class="panel-title">청크 <span id="chunk-count" class="muted"></span></h2>
+        <ol id="chunk-list" class="chunk-list" tabindex="0" aria-label="청크 목록 (위·아래 화살표로 이동)"></ol>
+      </aside>
+
+      <section class="panel page-panel" aria-label="원본 쪽">
+        <div class="page-toolbar">
+          <button type="button" id="prev-page" aria-label="이전 쪽">◀</button>
+          <span id="page-label" class="page-label"></span>
+          <button type="button" id="next-page" aria-label="다음 쪽">▶</button>
+          <ul class="legend result-only" id="kind-legend" aria-label="내용 종류 색"></ul>
+          <ul class="legend lab-only">
+            <li><i class="sw sw-selected"></i>고른 청크</li>
+            <li><i class="sw sw-chunk"></i>다른 청크</li>
+            <li><i class="sw sw-missing"></i>청크 밖 요소</li>
+            <li><i class="sw sw-heading"></i>제목(메타로만)</li>
+            <li><i class="sw sw-parent"></i>Parent(Parent-Child)</li>
+          </ul>
+        </div>
+        <div class="page-scroll">
+          <div id="pages" class="pages"></div>
+        </div>
+      </section>
+
+      <aside class="panel side-panel">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="detail">청크 상세</button>
+          <button type="button" role="tab" data-tab="exam" class="result-only">검색 시험</button>
+          <button type="button" role="tab" data-tab="quality" class="result-only">품질 점검</button>
+          <button type="button" role="tab" data-tab="missing">청크 밖 요소 <span id="missing-count"></span></button>
+          <button type="button" role="tab" data-tab="hist" class="lab-only">토큰 분포</button>
+        </div>
+        <div id="tab-detail" class="tab-body" role="tabpanel"></div>
+        <div id="tab-exam" class="tab-body" role="tabpanel" hidden></div>
+        <div id="tab-quality" class="tab-body" role="tabpanel" hidden></div>
+        <div id="tab-missing" class="tab-body" role="tabpanel" hidden></div>
+        <div id="tab-hist" class="tab-body" role="tabpanel" hidden></div>
+      </aside>
+    </section>
+    <section id="result-more" class="result-more result-only" aria-label="처리 세부 정보"></section>
+  </main>
+
+  <main id="search" class="board" hidden aria-label="검색"></main>
+  <main id="board" class="board" hidden aria-label="성적"></main>
+  <main id="models" class="board" hidden aria-label="모델"></main>
+  <main id="evaluation" class="board" hidden aria-label="평가"></main>
+
+  <p id="empty" class="empty" hidden>보여 줄 결과가 없습니다. <code>uv run python scripts/export_result.py &lt;파이프라인 결과 폴더&gt;</code> 로 만든 뒤 새로고침하세요.</p>
+  <script src="i18n.js"></script>
+  <script src="panels.js"></script>
+  <script src="kpis.js"></script>
+  <script src="nav.js"></script>
+  <script src="current.js"></script>
+  <script src="result.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
