@@ -1,6 +1,6 @@
 """Docling 변환 결과 캐시(조각 P) — 같은 파일 · 같은 설정이면 다시 변환하지 않고 저장한 DoclingDocument 를 읽는다.
 
-열쇠 = 파일 내용 sha256 · docling · docling-core 판 · OCR 언어 · 쪽 그림 배율 · 확장자(제목 단계 추정을 주면 캐시 안 씀).
+열쇠 = 파일 내용 sha256 · docling · docling-core 판 · OCR 언어 · OCR 읽는 규칙 판 · 쪽 그림 배율 · 확장자(제목 단계 추정을 주면 캐시 안 씀).
 저장 = DoclingDocument 전부(쪽 그림 포함 — 스캔 · 수식 · 그림 AI 가 그대로 씀) + 고른 OCR 엔진 이름(meta 의 ocr_engine 이 같게).
 실측(2026-11-28): 저장 → 다시 읽기가 export_to_dict 까지 같음 · 본문 글 같음 · 쪽 그림 크기 같음.
 자리 `CHUNKING_LAB_DOCLING_CACHE`(기본 ~/.cache/chunking-lab/docling · 저장소 밖 · 첫 변환 때 생김) · `off` 면 안 씀.
@@ -29,6 +29,7 @@ def key(path: Path, ocr_lang: list[str]) -> str:
              str(convert_docling.IMAGES_SCALE), path.suffix.lower(), f"classify={convert_docling.CLASSIFY_PICTURES}"]  # 그림 분류를 켜면 다른 문서
     parts += [html_chrome.VERSION] if path.suffix.lower() in html_chrome.SUFFIXES else []  # 웹 페이지 틀 규칙이 바뀌면 다른 문서
     parts += [convert_docling.ORIENT] if path.suffix.lower() in convert_docling.IMAGE_SUFFIXES else []  # 그림 방향 고치기가 바뀌면 다른 문서
+    parts += [convert_docling.OCR_RULE] if path.suffix.lower() in convert_docling.OCR_SUFFIXES else []  # OCR 읽는 규칙이 바뀌면 다른 문서
     return hashlib.sha256(path.read_bytes() + "|".join(parts).encode()).hexdigest()
 
 

@@ -118,18 +118,27 @@ After cutting, every document goes through a quality check: is any text from the
 
 Without AI, everything runs locally and costs nothing. Scanned pages keep whatever OCR read, and pictures keep only their captions and the words inside them.
 
-With AI, a model reads what OCR is bad at: it corrects the text of scanned pages against the page image, re-reads formulas, and writes a short description of each picture (with the numbers on a chart). In my reading tests it made a clear difference:
+With AI, a model reads what the free mode is bad at: it re-reads formulas, writes a short description of each picture (with the numbers on a chart), and corrects the text of scanned pages against the page image. In my reading tests it made a clear difference on formulas and pictures:
 
-![Reading accuracy with AI off vs on (Claude Haiku 5.5). Korean scanned pages 78.2% to 96.4%, English scanned pages 95.5% to 98.9%, degraded scans 92.1% to 97.7%, formulas read fully correctly 16.7% to 95.2%, pictures correctly described 0% to 100%.](docs/img/ai-effect.svg)
+![Reading accuracy with AI off vs on (Claude Haiku 5.5). Formulas read fully correctly 16.7% to 95.2%, pictures correctly described 0% to 100%.](docs/img/ai-effect.svg)
 
 | What it reads | Test | AI off (free) | AI on (Claude Haiku 5.5) |
 |---|---|---|---|
-| Scanned pages | 11 clean pages, share of characters read correctly | 89.8% (Korean 78.2%, English 95.5%) | **98.1%** (Korean **96.4%**, English **98.9%**) |
-| | 11 degraded scans | 92.1% (Korean 80.8%, English 97.6%) | **97.7%** (Korean **95.4%**, English **98.8%**) |
 | Formulas | 42 formulas from 8 PDFs, read fully correctly | 7 (25 more partly correct: fractions and superscripts flattened) | **40** |
 | Pictures | 28 pictures, correct description | no description, only the caption and the words in the picture | **28** (none made up) |
 
-The model is Claude Haiku 5.5, with effort set per job: high for scanned pages and pictures, medium for formulas and the document-type vote. The tests used the same settings. English scans were already read well without AI; the big gain is on Korean. These are small tests, and I tuned the method on these same pages, so read them as what it can do rather than a promise. On 4 documents it had never seen, it read 25 of 31 formulas fully correctly. These numbers measure reading, not search. I checked search once, on the papers below: AI on made no real difference there (see [Does it actually help?](#does-it-actually-help)). Cost when I measured (November 2026): about $0.003 per scanned page, $0.15 per 1,000 formulas and $0.51 per 1,000 pictures.
+The model is Claude Haiku 5.5, with effort set per job: high for scanned pages and pictures, medium for formulas and the document-type vote. The tests used the same settings. These are small tests, and I tuned the method on this same material, so read them as what it can do rather than a promise. On 4 documents it had never seen, it read 25 of 31 formulas fully correctly. These numbers measure reading, not search. I checked search once, on the papers below: AI on made no real difference there (see [Does it actually help?](#does-it-actually-help)). Cost when I measured (November 2026): about $0.003 per scanned page, $0.15 per 1,000 formulas and $0.51 per 1,000 pictures.
+
+**Clean scans mostly don't need it.** The free OCR used to lose whole lines of Korean text; that is fixed (December 2026). On 20 pages I had not tuned on, it read this share of characters correctly, with AI off:
+
+| Scanned pages, AI off | Before the fix | Now |
+|---|---|---|
+| Korean, clean (10 pages) | 77.7% | **99.5%** |
+| Korean, degraded (same pages, blurred and tilted) | 72.5% | **94.1%** |
+| English, clean (10 pages) | 95.7% | **99.9%** |
+| English, degraded (same pages) | 98.7% | **99.7%** |
+
+These scans were made by turning PDF pages into images; I have not tested real paper scans in Korean. I also have not re-measured AI correction on top of the fixed OCR, so I can't say how much it still adds. Degraded Korean scans have the most room left.
 
 There are three ways to turn it on:
 
@@ -209,6 +218,7 @@ Then open http://localhost:8770/viewer/.
 - I have only run it on macOS (Apple Silicon). It should work on Linux but has not been tested there; Windows has not been tested either.
 - Hangul word-processor files (`.hwp` · `.hwpx`) are not read: Docling has no reader for them. Save them as PDF or Word first.
 - A large scanned PDF is slow and memory-hungry. A 176-page report took about 10 GB of memory to convert.
+- A scanned page that is mostly numbers and was scanned upside down can come out badly garbled: the OCR may not notice that the page is upside down.
 - What the commands print (progress, warnings, errors, `--help`) and the result screen follow the language you chose. The notes written inside the result files (`meta.json` and the like) stay in Korean.
 
 ## Benchmark data
