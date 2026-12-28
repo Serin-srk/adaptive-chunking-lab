@@ -167,16 +167,16 @@ The metric is strict: for each question, do the chunks that fit in a 2,000-token
 
 On a public benchmark — English documents from [UDA](https://huggingface.co/datasets/qinchuanhui/UDA-QA) (papers, Wikipedia pages, Wikipedia tables, financial reports) and Korean documents from [Allganize RAG-Evaluation-Dataset-KO](https://huggingface.co/datasets/allganize/RAG-Evaluation-Dataset-KO), AI off:
 
-| Set | Questions | Adaptive | Fixed 256 | Recursive 256 | Semantic |
-|---|---|---|---|---|---|
-| English, all | 341 | 76.2 | 72.4 | **80.6** | 41.1 |
-| — Wikipedia tables | 40 | **85.0** | 72.5 | 77.5 | 25.0 |
-| — Wikipedia text | 107 | 68.2 | 68.2 | **78.5** | 47.7 |
-| — Papers | 102 | 63.7 | 57.8 | **68.6** | 27.5 |
-| — Financial reports | 92 | 95.7 | 93.5 | **97.8** | 55.4 |
-| Korean | 98 | **94.9** | 89.8 | 93.9 | 43.9 |
+| Set | Questions | Adaptive | Fixed 256 | Recursive 256 | HybridChunker 256 | Semantic |
+|---|---|---|---|---|---|---|
+| English, all | 341 | 76.2 | 72.4 | **80.6** | 76.8 | 41.1 |
+| — Wikipedia tables | 40 | **85.0** | 72.5 | 77.5 | 80.0 | 25.0 |
+| — Wikipedia text | 107 | 68.2 | 68.2 | **78.5** | 66.4 | 47.7 |
+| — Papers | 102 | 63.7 | 57.8 | **68.6** | **68.6** | 27.5 |
+| — Financial reports | 92 | 95.7 | 93.5 | **97.8** | 96.7 | 55.4 |
+| Korean | 98 | **94.9** | 89.8 | 93.9 | 92.9 | 43.9 |
 
-Adaptive chunking scores 3.8 points above fixed 256-token chunks in English and 5.1 in Korean, with the largest gain on tables. On English overall, though, it scores 4.4 points below LangChain's recursive splitter at 256 tokens, almost all of it on long Wikipedia answers. The table compares chunks only. With the full search path (whole units sent to the model), the gap shrinks to 2.3 points, which is inside the noise, and on a fresh English sample of 283 questions adaptive scored 77.0 against 75.3.
+Adaptive chunking scores 3.8 points above fixed 256-token chunks in English and 5.1 in Korean, with the largest gain on tables. On English overall, though, it scores 4.4 points below LangChain's recursive splitter at 256 tokens, almost all of it on long Wikipedia answers. The table compares chunks only. With the full search path (whole units sent to the model), the gap shrinks to 2.3 points, which is inside the noise, and on a fresh English sample of 283 questions adaptive scored 77.0 against 75.3. Docling's own HybridChunker at 256 tokens comes out about level with adaptive: 0.6 points higher in English, 2.0 lower in Korean.
 
 I tried two fixes for the English gap (smaller text pieces plus re-ranking, and re-ranking only papers and financial reports). Each looked good on the development set, and each missed the bar I had written down in advance when tested on a new sample, so neither went in.
 
