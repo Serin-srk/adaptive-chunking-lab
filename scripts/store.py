@@ -19,6 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
+import search_title
 import store_schema as sch
 from messages import t
 
@@ -94,7 +95,7 @@ def put(col, con, out: Path, key: str, chunks: Path, embed=None) -> str:
         return "빈 문서"
     rows = old_rows(rows, chunks)
     doc_id, method = rows[0]["doc_id"], rows[0]["method"]
-    run = sch.run_id(doc_id, method, EMBED_MODEL, raw)
+    run = sch.run_id(doc_id, method, EMBED_MODEL, raw + (search_title.saved(chunks) or "").encode())  # 청크가 같아도 제목을 붙여 벡터가 바뀌면 새 판(S8)
     live = con.execute("SELECT run_id FROM docs WHERE doc_key=?", (key,)).fetchone()
     if live and live[0] == run:
         return "그대로"

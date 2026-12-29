@@ -95,7 +95,7 @@ uv run python scripts/batch.py examples --embed none          # this run only
 
 Changing the embedding rebuilds the vectors in that result folder, and `search.py` always uses the embedding the folder was built with. To add a re-ranker, run `search.py --rerank <cross-encoder name>`.
 
-`batch.py` remembers what it has done (in `experiments/batch/jobs.sqlite`), so you can stop it and run it again; it only processes the files that are left.
+`batch.py` remembers what it has done (in `experiments/batch/jobs.sqlite`), so you can stop it and run it again; it only processes the files that are left. After updating from an older version, run it once more to add titles to PDFs you already processed.
 
 ## How it decides
 
@@ -111,6 +111,8 @@ For each document, Docling turns the file into a structured tree. Adaptive Chunk
 | Formula | The formula together with the sentences around it |
 
 Each chunk carries two texts. The small piece (`embed`) is what gets embedded and matched against a question. When a piece matches, search hands the model the whole unit it belongs to (`send`) — the full table, the full article — plus nearby text from the same section, up to a 2,000-token budget. Small pieces are good for finding things; whole units are good for answering.
+
+For PDFs, the document title and the nearest heading are also put in front of each chunk when its vector is made, so search knows what the chunk is about. The chunk file itself doesn't change. Research papers are left out ([what it changed](#what-adding-the-title-changes)).
 
 After cutting, every document goes through a quality check: is any text from the source missing, did a table lose its header, did a chunk get too long for the embedding model. A unit that fails is re-cut smaller. If the adaptive method fails on a document altogether, it falls back to a simpler two-layer method, and then to plain fixed 256-token chunks, and the reason is written down in `<name>.meta.json`.
 
@@ -163,7 +165,7 @@ You do not have to remember any of the commands above. Open this folder in Claud
 
 I measured it on public benchmarks, and the honest answer is "yes against fixed-size chunks, roughly even to slightly behind a good recursive splitter."
 
-The metric is strict: for each question, do the chunks that fit in a 2,000-token budget contain *all* of the evidence needed to answer it? Every method gets the same embedding model and the same search.
+The metric is strict: for each question, do the chunks that fit in a 2,000-token budget contain *all* of the evidence needed to answer it? Every method gets the same embedding model and the same search. The chart and the full table were measured before [titles were added](#what-adding-the-title-changes).
 
 **All numbers below are from the free mode:** AI off, the free BGE-M3 embedding running on your own computer, no re-ranker and no paid API. The scores are well below 100, mostly because of the search, not the chunking. I also scored a perfect search that picks the chunks holding the most evidence first, within the same budget and the same grading. With it, adaptive, fixed 256 and recursive 256 chunks all held the full evidence for 98–100% of the English questions and for every Korean one. Papers were 99–100%. So nearly all of what is lost happens when the free embedding ranks the right chunk too low. Papers suffer most, because questions like "Which dataset do they use?" match words found all over the paper. A stronger embedding or a re-ranker of your choice (`search.py --rerank`) could gain more, but I have not measured that here. Turning AI on does not help either: I ran the 40 papers once with AI on (Haiku re-read 239 formulas and described 110 pictures, for $0.14), and the paper score moved from 62.7 to 64.7 on the full search path and from 63.7 to 62.7 on chunks alone, both within the noise. AI makes the reading better, but papers lose points on ranking, not reading.
 
@@ -189,7 +191,31 @@ Adaptive chunking scores 3.8 points above fixed 256-token chunks in English and 
 
 I tried two fixes for the English gap (smaller text pieces plus re-ranking, and re-ranking only papers and financial reports). Each looked good on the development set, and each missed the bar I had written down in advance when tested on a new sample, so neither went in.
 
-For papers I also tried free picking rules that need no extra model: adding the section title when searching, picking fewer near-duplicate chunks (MMR), and sending each found chunk's neighbors along (for every document, and for papers only). None lifted papers much without pulling another set down (Korean or Wikipedia tables): inside the same 2,000-token budget, reordering only trades one right answer for another, so none went in.
+For papers I also tried free picking rules that need no extra model: picking fewer near-duplicate chunks (MMR), and sending each found chunk's neighbors along (for every document, and for papers only). None lifted papers much without pulling another set down (Korean or Wikipedia tables): inside the same 2,000-token budget, reordering only trades one right answer for another, so none went in.
+
+</details>
+
+### What adding the title changes
+
+A row from a table doesn't say whose table it is. Putting the document title in front of the chunk fixes that. Share of questions whose evidence was all found (%):
+
+| PDFs | Questions | Without title | With title |
+|---|---|---|---|
+| Wikipedia tables | 62 | 74.2 | **83.9** |
+| Wikipedia text | 158 | 78.5 | **87.3** |
+| Korean documents | 98 | 91.8 | 93.9 (two questions) |
+| Financial reports | 866 | 88.1 | 88.1 |
+
+It helps when the question names a person or a product. It changes nothing when the question doesn't, as with most of the financial ones.
+
+<details>
+<summary>Limits, and how to do it in your own system</summary>
+
+- This improves search, not chunking. Other chunkers gain from it too: on 8 electronics datasheets (47 questions), mine went from 19 to 30 found and recursive 256 from 17 to 35.
+- The title is the first heading in the file, so it can be wrong. It was right for 38 of 60 Wikipedia pages but only 2 of 25 financial reports.
+- Papers went from 62.4 to 60.0 on 85 questions. That could be noise, so I left them out.
+- Free mode, full search path, each question searched inside its own document. The English files are new samples; the Korean questions are the same as in the table above. Only PDFs were tested.
+- To do the same with your own embedding: put `search_title` from `<name>.meta.json` and the chunk's last `headings` entry in front of `embed`, joined with ` > `. Skip it if either is empty, and use it once if they are the same.
 
 </details>
 
@@ -200,7 +226,7 @@ For a document `report.pdf`, the pipeline writes:
 | File | What is in it |
 |---|---|
 | `report.chunks.jsonl` | One chunk per line: `embed` (text to embed), `send` (text to give the model), `headings`, `pages`, `loc` (where in the source: PDF coordinates, slide number, sheet and cell, ...) |
-| `report.meta.json` | Which method was used and why, the document's structure, AI use and cost |
+| `report.meta.json` | Which method was used and why, the title used for search (`search_title`), the document's structure, AI use and cost |
 | `report.quality.json` | The ten quality checks and what they found |
 | `report.docling.json` | Docling's parsed document, so every chunk can be traced back to the source |
 

@@ -49,6 +49,7 @@ import policy
 import read_check
 import repair
 import route
+import search_title
 import rules
 import strategies as strat
 import tables
@@ -243,6 +244,7 @@ def run(path: Path, ocr_lang: list[str] | None, method: str | None = None, out: 
         "ai_usage": ai.usage(), "ai_mode": ai_mode, "convert_cache": from_cache, "ocr_lang": ocr_lang, "ocr_lang_auto": auto, "ocr_engine": ocr_engine() if path.suffix.lower() in convert_docling.OCR_SUFFIXES else None, "convert_sec": convert_sec, "clean": cleaned,
         "scans": scanned, "formulas": read, "pictures": described, "pages_from": borrowed, "coverage": result.get("coverage"), "content": result.get("content"),
         "read_check": warnings, "profile": prof, "source_pick": source_pick, "repair": repaired, "figures": figs, "web_chrome": html_chrome.report(path),
+        "search_title": search_title.pick(doc, path.suffix, used, prof["genre"]["genre"]),  # 임베딩에 넣는 글에만 붙임(S8 · batch.save_vectors)
         "table_cards": tables.side(path, out)}  # 작은 엑셀이면 데이터 시트 표 카드를 옆 문서로(C9)
     info["plan"] = route.record(decision, selection, info, prof, ext=path.suffix.lower())  # 층마다 무엇을 왜 — 설명 가능성(Router · 2026-11-30)
     return write(path, out, rows, info, changes, doc, result.get("units"), result.get("blocks"))

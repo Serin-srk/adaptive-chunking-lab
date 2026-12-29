@@ -33,7 +33,8 @@ def widen(meta: dict) -> str:
 
 def build(meta_path: Path, meta: dict, rows: list[dict], embed) -> dict:
     """결과 run.json 의 search 칸 — embed 는 retrieval.Embedder 를 부르는 함수(시험지가 있을 때만 모델을 읽음)"""
-    out = {"retriever": RETRIEVER, "widen": widen(meta),
+    titled = ["벡터를 만들 때 청크 앞에 문서 제목과 가까운 소제목을 붙임(넘기는 글은 그대로)"] if meta.get("search_title") else []
+    out = {"retriever": titled + RETRIEVER, "widen": widen(meta),
            "model": model_of(meta_path), "k": 5, "budget": search.BUDGET}  # k = Hit · MRR 을 세는 순위(retrieval.K)
     try:  # 시험지 채점은 실험실에만 있는 result_exam(공개판에는 없음 — 시험지도 없음)
         import result_exam

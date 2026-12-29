@@ -31,6 +31,7 @@ import ai_breaker
 import cache_trim
 import pipeline
 import policy
+import search_title
 import settings
 import source_pick
 import tables
@@ -57,10 +58,12 @@ def save_vectors(chunks: Path, embed, force: bool = False) -> Path:
     path = chunks.with_name(chunks.name.replace(".chunks.jsonl", ".vectors.npy"))
     if not force and path.exists() and len(np.load(path)) == len(rows):
         return path
+    title = search_title.saved(chunks)
+    texts = search_title.texts(rows, title)  # PDF(논문 아님)면 「문서 제목 > 소제목 > 」을 앞에 — 청크 파일은 그대로(S8)
     limit = getattr(getattr(embed, "model", None), "max_seq_length", None)  # 고른 모델의 입력 한도 — 넘는 조각은 뒤가 잘린 채 임베딩됨
-    if limit and (long := sum(r.get("tokens", 0) > limit for r in rows)):
+    if limit and (long := sum(r.get("tokens", 0) + (tables.count(x.removesuffix(r["embed"])) if title else 0) > limit for r, x in zip(rows, texts))):
         print(t("embed_too_long", n=long, limit=limit, name=chunks.name))
-    np.save(path, np.asarray(embed([r["embed"] for r in rows]), dtype=np.float32) if rows else np.zeros((0, 0), dtype=np.float32))
+    np.save(path, np.asarray(embed(texts), dtype=np.float32) if rows else np.zeros((0, 0), dtype=np.float32))
     return path
 
 

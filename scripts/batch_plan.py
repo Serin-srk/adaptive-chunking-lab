@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import policy
+import search_title
 import tables
 from messages import t
 
@@ -85,7 +86,8 @@ def went_without_ai(meta: Path) -> bool:
 def plan(con, path: Path, a, seen: dict, twins: dict, out: Path) -> tuple[str, str] | None:
     """(sha256, 방식) — 이미 끝났거나 · 이번 실행에서 같은 내용을 이미 맡았거나 · 같은 내용 DOCX/PDF 짝의 다른 쪽이면 None(건너뜀으로 기록)"""
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    method = tables.METHOD if tables.is_table(path) else f"{a.method or f'auto:{policy.VERSION}'}#{settings_tag(a)}"  # 자동은 정책 판으로 기록(판이 바뀌면 다시)
+    titled = "+제목" if path.suffix.lower() == ".pdf" and a.method in (None, search_title.METHOD) else ""  # 제목 붙이기(S8) 전에 끝난 PDF 는 다시
+    method = tables.METHOD if tables.is_table(path) else f"{a.method or f'auto:{policy.VERSION}'}#{settings_tag(a)}{titled}"  # 자동은 정책 판으로 기록(판이 바뀌면 다시)
     if path in twins:  # 원본은 그대로 · 처리 · 임베딩만 하나(source_pick.py)
         pair = twins[path]
         other = pair["docx"] if pair["keep"] == "docx" else pair["pdf"]

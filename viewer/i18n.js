@@ -97,6 +97,7 @@ const EN = {
   "내용 종류마다 쓴 규칙 · 크기(토큰)": "Rule used for each content kind · size (tokens)", "내용 종류별 규칙 없음 — 이 방식은 문서를 한 규칙으로 자름": "No per-kind rules — this method cuts the whole document with one rule",
   "검증 완료 = 따로 측정해 확인": "Verified = measured on its own", "시험 중 = 아직 따로 확인 안 함": "On trial = not yet measured on its own", "크기 숫자는 따로 측정한 값이 아니라 가정": "size numbers are assumptions, not measured",
   "크기 숫자(128 · 256 · 384 …)는 따로 측정한 값이 아니라 가정": "Size numbers (128 · 256 · 384 …) are assumptions, not measured",
+  "벡터를 만들 때 청크 앞에 문서 제목과 가까운 소제목을 붙임(넘기는 글은 그대로)": "The document title and nearest heading go in front of each chunk when its vector is made (the text sent is unchanged)",
   "질문을 청크와 같은 임베딩 모델로 벡터로 바꿈": "The question is turned into a vector with the same embedding model as the chunks",
   "질문을 표 카드와 같은 임베딩 모델로 벡터로 바꿈": "The question is turned into a vector with the same embedding model as the table cards",
   "안 함(청킹만 — batch 가 벡터를 만듦)": "none yet (chunking only — batch makes the vectors)", "없음(청킹만)": "none (chunking only)",
