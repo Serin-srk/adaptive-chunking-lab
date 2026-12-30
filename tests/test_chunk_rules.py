@@ -216,3 +216,10 @@ def test_list_pieces_repeat_the_lead_in_sentence():
     assert [p["text"] for p in alone["pieces"]] == ["가. 하나\n\n나. 둘"]                                                  # 앞 글이 없으면 그대로
     title = cut(run(("text", "Escenario 3 Importación"), ("list_item", "가. 하나"), ("list_item", "나. 둘")))
     assert [p["text"] for p in title["pieces"] if p["rule"] == "K13"] == ["가. 하나\n\n나. 둘"]                            # 쌍점으로 안 끝나는 앞 글(슬라이드 제목)은 안 붙임
+
+
+def test_adaptive_survives_text_outside_the_body_at_the_end():
+    """마지막 요소가 본문 밖 날짜여도 두 층으로 넘어가지 않고 적응형으로 다 자름 — 고치기 전 head_of 의 IndexError"""
+    r = run(("text", "1. First term."), ("text", "2. Second term."), ("text", ""))
+    r["elements"][2]["text"] = "30 May 2019"
+    assert covered(r, cut(r, clause_doc=True)) == [1.0, 1.0]

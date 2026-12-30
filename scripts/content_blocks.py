@@ -59,15 +59,16 @@ def level(text: str) -> int | None:
 
 def clause_heads(els: list[dict], clause_doc: bool) -> dict[int, str]:
     """{요소 번호: 까닭} — 조 번호가 있으면 그것만 머리(다른 번호는 그 안 항 · 호) · 없으면 조항식 문서에서 가장 윗단 번호 · 번호도 없으면 소제목"""
-    strong = toc(els, {i: "조 번호" for i, e in enumerate(els) if e["label"] in HEADS | CLAUSE_TEXT and is_article(e["text"], clause_doc)})
+    body = [(i, e) for i, e in enumerate(els) if e.get("at")]  # 본문 밖 글(워드 머리말의 날짜 「30 May 2019」)은 자리가 없음 — 번호로 읽혀 자리 없는 조항이 됐음(2026-12-30)
+    strong = toc(els, {i: "조 번호" for i, e in body if e["label"] in HEADS | CLAUSE_TEXT and is_article(e["text"], clause_doc)})
     if strong or not clause_doc:
         return strong
-    lv = {i: level(e["text"]) for i, e in enumerate(els) if e["label"] in {"section_header"} | CLAUSE_TEXT}
+    lv = {i: level(e["text"]) for i, e in body if e["label"] in {"section_header"} | CLAUSE_TEXT}
     lv = {i: v for i, v in lv.items() if v}
     if lv:
         top = min(lv.values())
         return toc(els, {i: "번호(조항식 문서)" for i, v in lv.items() if v == top})
-    return {i: "소제목(조항식 문서)" for i, e in enumerate(els) if e["label"] == "section_header"}
+    return {i: "소제목(조항식 문서)" for i, e in body if e["label"] == "section_header"}
 
 
 def has_text(src: str, e: dict) -> bool:

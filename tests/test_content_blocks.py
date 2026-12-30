@@ -102,3 +102,12 @@ def test_empty_element_is_not_a_clause_head():
     r = run(("section_header", "1. 목적", 1), ("text", "첫 문단."), ("text", ""), ("section_header", "2. 범위", 1), ("text", "둘째 문단."))
     assert cb.level("") is None
     assert all(b["at"] for b in cb.build(r, clause_doc=True)["blocks"])  # 글 없는 블록 없음
+
+
+def test_text_outside_the_body_is_not_a_clause_head():
+    """본문 밖 글(워드 머리말의 날짜 「30 May 2019」)은 글은 있어도 자리가 없음 — 번호 30 으로 읽혀 자리 없는 조항이 되고 적응형이 멈췄음(NDA 워드 · 2026-12-30)"""
+    r = run(("text", "1. First term."), ("text", ""), ("text", "More on the first term."), ("text", "2. Second term."), ("text", ""))
+    for i in (1, 4):
+        r["elements"][i]["text"] = "30 May 2019"
+    b = cb.build(r, clause_doc=True)["blocks"]
+    assert [x["number"] for x in b] == ["1. First term.", "2. Second term."] and "More on" in b[0]["text"]
