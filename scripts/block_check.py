@@ -7,7 +7,7 @@
 - 표 머리 · 행 · 열: 표 조각에 그 표 첫 줄(머리)이 없음 · 행 중간에서 끊김 · 줄마다 칸 수가 머리와 다름
 - 경계: 조항 · 목록 · 복합 단위에서 조각 한도 안인 요소(항 · 항목)가 두 조각에 걸쳐 갈림 · 수식 요소가 갈림
 재청킹(정책 adaptive-v1 만 — layered-v1 은 기본값이라 검사 · 기록만, 출력 그대로):
-  1번째 「한 단계 작게」(K19 · 후보): 글 = 조각 크기 반(128 아래로 안 감) Recursive · 표 = 행 묶음 반(256 아래로 안 감) + 머리 → 모든 검사 통과해야
+  1번째 「한 단계 작게」(K19 · 후보): 글 = 조각 크기 반(128 아래로 안 감) Recursive · 표 = 행 묶음 반(256 아래로 안 감) + 머리 · 구역 줄 · 짧은 각주 → 모든 검사 통과해야
   2번째 「블록 Fallback」(F3 · 후보): 그 단위만 고정 256 토큰 창 → 누락 · 크기 · 위치만 통과하면 받아들임(구조 검사는 경고로 남김)
   그래도 누락 · 크기 · 위치가 실패면 예외 → 파이프라인이 문서 통째 Fallback(F2)
 파싱 문제(원본 → Docling 에서 빠진 글 · 글 없는 그림)는 여기서 다루지 않음 — 조각이 덮을 글 자체가 없으므로 재청킹으로 못 고침 · 품질 점검표(quality.json)의 「파싱 누락」 · 복구(--repair)로
@@ -102,10 +102,8 @@ def again(src: str, unit: dict, els: dict, t, step: int) -> tuple[list[dict], in
     tab = [(a, b) for r, a, b in sp if els[r]["label"] in mixed.TABLES]
     if unit["kind"] == "table" and tab:
         size, (s, e) = max(256, size), tab[0]
-        rows = chunk_rules.table_rows(src, s, e, t.count, size)
         before, after = [(a, b) for _, a, b in sp if b <= s], [(a, b) for _, a, b in sp if a >= e]
-        return [structured.make(src, before + [tuple(x) for x in r["spans"]] + (after if i == len(rows) - 1 else []), "table", sec)
-                for i, r in enumerate(rows)], size
+        return [structured.make(src, before + x, "table", sec) for x in chunk_rules.table_spans(src, s, e, after, size, t)], size
     size = max(chunk_rules.SMALL, size)
     split = t.split128 if size <= chunk_rules.SMALL else t.split256
     return [structured.make(src, g, "text", sec) for g in chunk_rules.pack(src, [(a, b) for _, a, b in sp], size, split, t)], size

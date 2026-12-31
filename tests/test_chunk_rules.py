@@ -1,6 +1,9 @@
 """적응형 자르기(A3 · adaptive-v1) — 한 문서 안 블록 종류별 규칙 · 크기가 실제로 달라짐 · 본문을 다 덮음 · 두 층과 같은 모양"""
+import copy
+
 import pytest
 
+import block_check
 import chunk_rules as cr
 import content_policy as cp
 import layered
@@ -223,3 +226,62 @@ def test_adaptive_survives_text_outside_the_body_at_the_end():
     r = run(("text", "1. First term."), ("text", "2. Second term."), ("text", ""))
     r["elements"][2]["text"] = "30 May 2019"
     assert covered(r, cut(r, clause_doc=True)) == [1.0, 1.0]
+
+
+# 나눈 표의 구역 줄 · 각주(2026-12-31 · 댓글 「시간표에서 S = 학교 가는 날만」) — 조각만 봐도 그 행이 어느 요일 · 표시가 무슨 뜻인지 남게
+LEGEND = "S Runs on school days only."
+
+
+def timetable(days, rows: int = 40) -> str:
+    """구역 줄 = 병합 칸(Docling 은 같은 글을 칸마다 되풀이) · 행마다 자기 요일을 적어 두어 틀린 구역 줄을 잡음"""
+    body = [ln for d, say in days for ln in [f"| {say} | {say} | {say} |"] + [f"| stop {i} of {d} | 08:{i:02d} | 16:{i:02d} S |" for i in range(rows)]]
+    return "\n".join(["| Stop | first | last |", "|---|---|---|"] + body)
+
+
+def headings_of(piece: dict, days) -> list[tuple[str, str | None]]:
+    """조각의 행마다 (진짜 요일, 바로 위 구역 줄의 요일 | None)"""
+    out, now = [], None
+    for ln in piece["text"].splitlines():
+        now = next((d for d, say in days if ln == f"| {say} | {say} | {say} |"), now)
+        out += [(ln.split(" of ")[1].split(" |")[0], now)] if ln.startswith("| stop") else []
+    return out
+
+
+def test_split_table_pieces_keep_their_section_row_and_short_note():
+    days = [("weekday", "Monday to Friday"), ("saturday", "Saturday"), ("sunday", "Sunday")]
+    r = run(("table", timetable(days)), ("footnote", LEGEND))
+    out = cut(r)
+    assert len(out["pieces"]) > 3 and covered(r, out)[0] >= 0.99 and not out["content"]["checks"]["failed"]
+    assert all(real == seen for p in out["pieces"] for real, seen in headings_of(p, days))
+    assert all(p["text"].count(LEGEND) == 1 for p in out["pieces"])
+    assert all(p["tokens"] <= p["piece_size"] for p in out["pieces"])                                      # 붙인 몫도 크기에 셈
+
+
+def test_long_section_row_is_not_replaced_by_an_earlier_one():
+    days = [("weekday", "Monday to Friday"), ("saturday", "Saturday service with a very long explanation " * 12)]
+    out = cut(run(("table", timetable(days))))
+    seen = [x for p in out["pieces"] for x in headings_of(p, days)]
+    assert {now for real, now in seen if real == "saturday"} == {"saturday", None}                          # 긴 줄은 안 붙임 · 앞 구역(평일)을 대신 붙이지도 않음
+    assert {now for real, now in seen if real == "weekday"} == {"weekday"}
+
+
+def test_long_note_stays_on_the_last_piece_only():
+    note = "Note: " + "services may change without notice during works. " * 30
+    out = cut(run(("table", timetable([("weekday", "Monday to Friday")], 90)), ("footnote", note)))
+    assert [note.strip() in p["text"] for p in out["pieces"]] == [False] * (len(out["pieces"]) - 1) + [True]
+
+
+def test_recut_table_keeps_section_row_and_note_too():
+    days = [("weekday", "Monday to Friday"), ("saturday", "Saturday")]
+    r, tools = run(("table", timetable(days)), ("footnote", LEGEND)) | {"meta": {}}, sl.tools()
+    out = cp.cut(copy.deepcopy(r), "adaptive-v1", tools)
+    out["pieces"][0]["text"] = "엉뚱한 글"                                                                   # 위치 검사를 깨서 다시 자르게 함(K19)
+    block_check.check(r, out, tools, rechunk=True)
+    assert {p["rule"] for p in out["pieces"]} == {"K19"}
+    assert all(real == seen for p in out["pieces"] for real, seen in headings_of(p, days)) and all(LEGEND in p["text"] for p in out["pieces"])
+
+
+def test_piece_that_starts_with_a_section_row_does_not_get_the_previous_one():
+    src = timetable([("weekday", "Monday to Friday"), ("saturday", "Saturday")], 5)
+    rows = cr.table_rows(src, 0, len(src), lambda s: s.count("\n") + 1, 8)                                  # 머리 2줄 + 6줄 → 둘째 묶음이 바로 「Saturday」 로 시작
+    assert [r["text"].splitlines()[2].split(" |")[0] for r in rows] == ["| Monday to Friday", "| Saturday"] and "Monday" not in rows[1]["text"]

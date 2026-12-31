@@ -104,7 +104,7 @@ For each document, Docling turns the file into a structured tree. Adaptive Chunk
 | Block | What it does |
 |---|---|
 | Text | Paragraphs of the same section, cut at sentence boundaries |
-| Table | Whole table with caption if it fits in 512 tokens; otherwise groups of rows, each with the header repeated |
+| Table | Whole table with caption if it fits in 512 tokens; otherwise groups of rows, each with the header repeated, plus the section row it sits under and any short footnote |
 | Clause | One article with its paragraphs; long ones split at paragraph and item boundaries, article title repeated |
 | List | Split only between items, with the sentence that introduces the list attached |
 | Figure | Caption plus description (or the text inside the picture) as one piece |

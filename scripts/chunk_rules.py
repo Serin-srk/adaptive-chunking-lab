@@ -6,6 +6,7 @@
 - 조항 K12: 조 하나 = 단위(1024까지 · 넘으면 항 · 호 경계로 512씩 + 조 머리 반복) · 조각은 항 · 호 경계로 256씩 + 조 머리
 - 목록 K13: 항목 경계로 256까지 단위 · 조각은 항목 경계로 128 · 바로 앞 같은 절 글이 쌍점으로 끝나면(목록 소개 글) 그 앞 32토큰을 단위 · 조각마다 앞에
 - 표 K14: 표 하나(캡션 · 각주 포함) = 단위 · 512 이하면 조각 통째, 넘으면 행 묶음 + 머리 + 캡션 — 행이 짧으면(16토큰 이하) 256 · 길면(64 이상) 1024 · 그 밖 512
+  · 묶음이 구역 줄(「Monday to Friday」 한 줄) 아래 중간부터면 그 구역 줄도, 각주가 짧으면 각주도 묶음마다(2026-12-31)
 - 그림 K15: 설명 + 캡션 통째(384 넘으면 Recursive 256) · 수식 K16: 앞 문단 + 수식 + 뒤 글 384까지 통째
 - 복합 K17: 1024 이하면 단위 하나 · 안의 글은 조항 규칙, 표는 표 규칙, 그림 · 수식은 통째
 제목만 있고 바로 표 · 목록 · 조항이 오면 제목 자리를 그 단위 · 첫 조각 앞에 붙임
@@ -24,6 +25,7 @@ TEXT_UNIT, LONG_SENTENCE, SMALL = 256, 40, 128
 CLAUSE_UNIT, CLAUSE_PART, CLAUSE_PIECE = 1024, 512, 256
 LIST_UNIT, LIST_PIECE = 256, 128
 TABLE_WHOLE, SHORT_ROW, LONG_ROW = 512, 16, 64
+REPEAT = 4  # shortcut: 묶음마다 되풀이하는 구역 줄 · 각주는 저마다 묶음 크기의 1/4 까지(가정 · 안 잼) — 긴 각주가 필요한 표가 나오면 재서 정함
 FIGURE_PIECE = FORMULA_UNIT = 384
 TEXTISH = {"text", "heading"}
 USER = "사용자 지정"
@@ -84,28 +86,48 @@ def table_size(src: str, s: int, e: int, t: Tools) -> int:
     return 256 if per <= SHORT_ROW else 1024 if per >= LONG_ROW else TABLE_WHOLE
 
 
-def table_rows(src: str, s: int, e: int, count, size: int) -> list[dict]:
+def section_row(line: str) -> bool:
+    """구역 줄 — 한 줄이 통째로 아래 행들의 제목(병합 칸은 같은 글이 칸마다 되풀이 · 아니면 첫 칸만 참)"""
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    full = [c for c in cells if c]
+    return line.strip().startswith("|") and len(cells) >= 3 and len(set(full)) == 1 and (len(full) > 1 or bool(cells[0])) and any(ch.isalnum() for ch in full[0])
+
+
+def table_rows(src: str, s: int, e: int, count, size: int, extra: int = 0) -> list[dict]:
     """표 하나 → 행 묶음(mixed.table_parts 와 같되 머리 = 표 앞 줄(「(단위: 천명)」 · 표 이름) + 첫 「|」 줄 + 구분 줄)
-    mixed.table_parts 는 첫 두 줄을 머리로 반복해 앞 줄이 있는 표에서 진짜 머리 행을 잃음(R3b · A4 검사가 찾음) — 두 층(layered-v1)은 그대로 둠"""
+    mixed.table_parts 는 첫 두 줄을 머리로 반복해 앞 줄이 있는 표에서 진짜 머리 행을 잃음(R3b · A4 검사가 찾음) — 두 층(layered-v1)은 그대로 둠
+    묶음이 구역 줄 아래 중간부터면 그 구역 줄을 머리 뒤에 · extra = 부르는 쪽이 묶음마다 덧붙일 토큰
+    shortcut: 가장 가까운 구역 줄 하나만 — 두 겹 구역(큰 구역 > 작은 구역) 표에서 큰 구역이 필요해지면 겹으로"""
     lines = mixed.line_spans(src, s, e)
     first = next((i for i, (a, b) in enumerate(lines) if src[a:b].strip().startswith("|")), None)
     if first is None or count(src[s:e]) <= size or len(lines) - first <= 3:
         return mixed.table_parts(src, s, e, count, size)
     cut = first + 1 + (first + 1 < len(lines) and set(src[slice(*lines[first + 1])].strip()) <= set("|:- "))
     head, body = (lines[0][0], lines[cut - 1][1]), lines[cut:]
-    groups, cur = [], []
+    lines_of = lambda spans: "\n".join(src[a:b] for a, b in spans)  # noqa: E731
+    groups, cur, tops, above = [], [], [head], None  # tops = 이 묶음 앞에 되풀이할 줄 · above = 지금 구역 줄
     for row in body:
-        if cur and count(src[head[0]:head[1]] + "\n" + "\n".join(src[a:b] for a, b in cur + [row])) > size:
-            groups.append(cur)
-            cur = []
+        starts = section_row(src[slice(*row)])
+        if cur and count(lines_of(tops + cur + [row])) + extra > size:
+            groups.append((tops, cur))
+            cur, tops = [], [head] + ([above] if above and not starts else [])
         cur.append(row)
-    groups.append(cur)
-    return [{"text": src[head[0]:head[1]] + "\n" + "\n".join(src[a:b] for a, b in g), "at": None,
-             "spans": [head, (g[0][0], g[-1][1])], "kind": "table"} for g in groups]
+        if starts:  # 너무 긴 구역 줄이면 앞 구역 줄도 버림 — 틀린 제목을 붙이느니 안 붙임
+            above = row if count(src[slice(*row)]) <= size // REPEAT else None
+    groups.append((tops, cur))
+    return [{"text": lines_of(tops + g), "at": None, "spans": tops + [(g[0][0], g[-1][1])], "kind": "table"} for tops, g in groups]
+
+
+def table_spans(src: str, s: int, e: int, notes: list, size: int, t: Tools) -> list[list[tuple[int, int]]]:
+    """행 묶음마다 자리 — 짧은 각주(notes)는 묶음마다, 길면 마지막 묶음에만"""
+    n = t.count(joined(src, notes)) if notes else 0
+    short = n <= size // REPEAT
+    rows = table_rows(src, s, e, t.count, size, n if short else 0)
+    return [[tuple(x) for x in r["spans"]] + (notes if short or i == len(rows) - 1 else []) for i, r in enumerate(rows)]
 
 
 def table_units(src: str, b: dict, t: Tools) -> list[dict]:
-    """K14 — 표 하나(캡션 · 각주) = 단위 · 512 이하면 통째, 넘으면 행 길이로 고른 크기의 행 묶음 + 머리 + 캡션(각주는 마지막 묶음)"""
+    """K14 — 표 하나(캡션 · 각주) = 단위 · 512 이하면 통째, 넘으면 행 길이로 고른 크기의 행 묶음 + 머리 + 구역 줄 + 캡션(각주는 짧으면 묶음마다 · 길면 마지막 묶음)"""
     sec, by = b["section"], {k: [tuple(p["at"]) for p in b["parts"] if p["at"] and p["label"] in labels]
                              for k, labels in (("cap", {"caption"}), ("tab", mixed.TABLES), ("note", {"footnote"}))}
     if not by["tab"]:
@@ -113,9 +135,7 @@ def table_units(src: str, b: dict, t: Tools) -> list[dict]:
     s, e = by["tab"][0]
     inside = {c for c in by["cap"] if src[s:e].startswith(src[c[0]:c[1]])}  # Docling 표 글은 캡션을 첫 줄에 이미 담음 — 캡션 요소를 또 붙이면 두 번(2026-12-10)
     size = (t.size.get("table") or {}).get("piece") or (TABLE_WHOLE if t.count(src[s:e]) <= TABLE_WHOLE else table_size(src, s, e, t))  # 사용자 크기면 그 행 묶음
-    rows = table_rows(src, s, e, t.count, size)
-    ps = [structured.make(src, [c for c in by["cap"] if c not in inside] + [tuple(x) for x in r["spans"]] + (by["note"] if i == len(rows) - 1 else []), "table", sec)
-          for i, r in enumerate(rows)]
+    ps = [structured.make(src, [c for c in by["cap"] if c not in inside] + sp, "table", sec) for sp in table_spans(src, s, e, by["note"], size, t)]
     return [unit(structured.make(src, [sp for sp in spans_of(b) if sp not in inside], "table", sec), ps, "table", None, size, "K14")]
 
 
